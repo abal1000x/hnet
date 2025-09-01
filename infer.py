@@ -1,4 +1,14 @@
-from torch import bfloat16, bool, cuda, long, multinomial, ones, softmax, tensor
+from torch import (
+  bfloat16,
+  bool,
+  cuda,
+  dtype,
+  long,
+  multinomial,
+  ones,
+  softmax,
+  tensor,
+)
 
 from lm.byte_tokenizer import ByteTokenizer
 from lm.hnet_config import HnetConfig
@@ -8,6 +18,7 @@ from lm.hnet_for_causal_lm import HnetForCausalLm
 def generate(
   model: HnetForCausalLm,
   prompt: str,
+  dtype: dtype,
   max_token: int = 1024,
   temperature: float = 1.0,
 ):
@@ -20,7 +31,7 @@ def generate(
   inference_cache = model.allocate_inference_cache(
     batch_size=1,
     max_seqlen=tokens.shape[1] + max_token,
-    dtype=bfloat16,
+    dtype=dtype,
   )
 
   mask = ones(tokens.shape, device=device, dtype=bool)
@@ -42,8 +53,8 @@ def generate(
 
 
 def main():
-  model_path = "model/hnet_2stage_XL.pt"
-  config_path = "config/hnet_2stage_XL.json"
+  model_path = "model/hnet_1stage_L.pt"
+  config_path = "config/hnet_1stage_L.json"
   prompt = "sun is"
   max_tokens = 32
   temperature = 0.0001
@@ -59,6 +70,7 @@ def main():
   for token in generate(
     model,
     prompt,
+    dtype,
     max_tokens,
     temperature,
   ):
